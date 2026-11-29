@@ -6,7 +6,8 @@ We import the helper functions from HW2 instead of copying them.
 
 New in the final project: each object in the scene JSON can have
     "subdivision": number of Loop levels (default 0)
-    "wave": {"amplitude": a, "speed": w}   (for bending the cage)
+    "wave": {"amplitude": a, "speed": w}   (optional, for bending the cage)
+    "color": [r, g, b]                     (optional, one color for the mesh)
 
 Run: uv run python main.py final scenes/final/levels.json
 """
@@ -75,6 +76,11 @@ def load_scene(filename):
         objects = json.load(f)['objects']
 
     for mesh, obj in zip(scene.meshes, objects):
+        # One color for the whole mesh (like Kd in HW3).
+        if 'color' in obj:
+            mesh.vertex_colors = np.tile(
+                np.array(obj['color'], dtype=np.float32),
+                (len(mesh.vertices), 1))
         subdivide(mesh, obj.get('subdivision', 0))
         mesh.wave = obj.get('wave')   # None if the cage does not move
     return scene

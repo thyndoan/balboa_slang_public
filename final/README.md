@@ -24,3 +24,9 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 - `"wave"` in the scene file bends the cage every frame (like a tail).
 - We build one matrix `S_total` for all levels only once. Each frame is just `S_total @ cage`, because the faces do not change.
 - Run: `uv run python main.py final scenes/final/tail_scene.json` (top: cage, bottom: smooth waving tail)
+
+## Cat
+
+- Our tuxedo cat from HW3, now sitting. Each part is a cube cage (or a pyramid for the ears) with 2-3 subdivision levels, so the boxes become soft round shapes.
+- `"color"` in the scene file gives one color to a whole part (like `Kd` in HW3).
+- Run: `uv run python main.py final scenes/final/cat_scene.json`. You should see a tuxedo cat sitting.
