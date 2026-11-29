@@ -4,9 +4,13 @@ Final project renderer.
 Most of this file follows hw2_7() in hw2/hw2.py.
 We import the helper functions from HW2 instead of copying them.
 
-Run: uv run python main.py final scenes/final/cube_scene.json
+New in the final project: each object in the scene JSON can have
+    "subdivision": number of Loop levels (default 0)
+
+Run: uv run python main.py final scenes/final/levels.json
 """
 
+import json
 import numpy as np
 import slangpy as spy
 
@@ -22,6 +26,43 @@ from hw2.hw2 import (upload_mesh, create_render_objects, clear_targets,
                      draw_mesh, clip_projection_matrix, cam_to_world_at,
                      model_matrix_at, run_app, time_from_args)
 
+# Our subdivision code (commit 1).
+from final.subdivision import compute_vertex_normals
+from final.subdivision_matrix import subdivision_matrix
+
+
+def subdivide(mesh, levels):
+    """Subdivide positions and colors `levels` times, then compute normals."""
+    vertices = np.asarray(mesh.vertices, dtype=np.float64)
+    colors = np.asarray(mesh.vertex_colors, dtype=np.float64)
+    faces = np.asarray(mesh.faces, dtype=np.int32)
+
+    # The same S works for positions and colors.
+    for _ in range(levels):
+        S, faces = subdivision_matrix(faces, len(vertices))
+        vertices = S @ vertices
+        colors = S @ colors
+
+    mesh.vertices = vertices.astype(np.float32)
+    mesh.vertex_colors = colors.astype(np.float32)
+    mesh.faces = faces
+    # The shape changed, so we need new normals (from subdivision.py).
+    mesh.vertex_normals = compute_vertex_normals(vertices, faces)
+    return mesh
+
+
+def load_scene(filename):
+    """Load the scene with HW2's parse_scene, then subdivide each object."""
+    scene = hw2_scene.parse_scene(filename)
+
+    # parse_scene ignores "subdivision", so we read the JSON again for it.
+    with open(filename, 'r') as f:
+        objects = json.load(f)['objects']
+
+    for mesh, obj in zip(scene.meshes, objects):
+        subdivide(mesh, obj.get('subdivision', 0))
+    return scene
+
 
 def final_render(args):
     slang_device = spy.create_device()
@@ -30,8 +71,8 @@ def final_render(args):
     program = slang_device.load_program(
         "final/final_shade.slang", ["vertex_main", "fragment_main"])
 
-    # Load the scene (same JSON format as HW2).
-    scene = hw2_scene.parse_scene(args.scene)
+    # Load the scene (HW2 format) and subdivide the objects.
+    scene = load_scene(args.scene)
     camera = scene.camera
     width, height = camera.resolution
     a = width / height
