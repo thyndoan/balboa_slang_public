@@ -70,3 +70,8 @@ Balboa depends on [SlangPy](https://github.com/shader-slang/slangpy) as a GPU pr
 - At first, we were confused in part 1 because the balls slowly stopped bouncing, even though our code never tells them to stop. Turned out that because we update the velocity before the position, each bounce loses a little height. The handout mentioned this, but we found it helpful to see it with step by step example from LLMs.
 
 - Another one we ran into was in part 6. When we rendered the low poly rock scene, the cloth touched the rock, but then it flew away (after around 1s) instead of staying on the rock. LLMs showed us that our algorithm compared every close triangle with the floor and spheres, so sometimes a triangle that was not the closest one was used as the contact plane, and it pushed the cloth the wrong way. We ended up fixing it by finding the closest triangle first, and then, if two triangles are at the same distance, we keep the one that shows the point is more outside.
+
+# Final project
+
+- Location: [`final/`](final)
+- Details: [`final/README.md`](final/README.md)

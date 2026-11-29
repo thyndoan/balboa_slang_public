@@ -1,0 +1,10 @@
+# Final project: Loop subdivision
+
+We decided to add Loop subdivision to our HW2. Each step splits every triangle into 4 and smooths the mesh.
+
+## Subdivision as a matrix
+
+- `final/subdivision.py`: our first version. In this version, we use Python loops. It is easy to read, but it's slow.
+- `final/subdivision_matrix.py`: this one is a faster version using a sparse matrix. We made the new vertices by saving all the weights of all the new vertices in one table (called matrix `S`), then we get new vertices with this formula: `new_vertices = S @ old_vertices`. Also, most numbers in `S` are 0, so we only save the numbers that are not 0.
+- `final/test_subdivision.py`: this is the test file, including tests to check that the fast version gives the same answer as the slow version. It also tests to make sure after subdivision, all flat meshes still stay on the same plane.
+- Run the test: `uv run python -m final.test_subdivision`. You should see: All 6 tests passed.
