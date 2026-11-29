@@ -8,3 +8,9 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 - `final/subdivision_matrix.py`: this one is a faster version using a sparse matrix. We made the new vertices by saving all the weights of all the new vertices in one table (called matrix `S`), then we get new vertices with this formula: `new_vertices = S @ old_vertices`. Also, most numbers in `S` are 0, so we only save the numbers that are not 0.
 - `final/test_subdivision.py`: this is the test file, including tests to check that the fast version gives the same answer as the slow version. It also tests to make sure after subdivision, all flat meshes still stay on the same plane.
 - Run the test: `uv run python -m final.test_subdivision`. You should see: All 6 tests passed.
+
+## Rendering
+
+- `final/final.py` draws our scenes. It reuses our HW2 rendering code.
+
+- Run: `uv run python main.py final scenes/final/cube_scene.json`
