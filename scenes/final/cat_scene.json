@@ -17,6 +17,21 @@
   "light": { "light_dir": [0.5, 0.8, 0.6], "light_color": [0.9, 0.92, 1.0] },
   "objects": [
     {
+      "filename": "tail.json",
+      "subdivision": 3,
+      "color": [0.08, 0.08, 0.09],
+      "wave": { "amplitude": 1.0, "speed": 3.0 },
+      "transform": [
+        { "scale": [0.4, 0.4, 0.4] },
+        { "rotate_z": [25] },
+        { "rotate_y": [160] },
+        { "translate": [-0.3, 0.06, 0.0] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
       "filename": "cube.json",
       "subdivision": 3,
       "color": [0.08, 0.08, 0.09],
