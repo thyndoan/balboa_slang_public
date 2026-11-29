@@ -11,6 +11,6 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 
 ## Rendering
 
-- `final/final.py` draws our scenes. It reuses our HW2 rendering code.
+- `final/final.py` draws our scenes. I reuses our HW2 rendering code. Also, it uses `final/final_shade.slang`: vertex colors with Blinn-Phong lighting (based on our HW2.7 shader).
 
 - Run: `uv run python main.py final scenes/final/cube_scene.json`

@@ -1,7 +1,7 @@
 """
 Final project renderer.
 
-Most of this file follows hw2_6() in hw2/hw2.py.
+Most of this file follows hw2_7() in hw2/hw2.py.
 We import the helper functions from HW2 instead of copying them.
 
 Run: uv run python main.py final scenes/final/cube_scene.json
@@ -26,9 +26,9 @@ from hw2.hw2 import (upload_mesh, create_render_objects, clear_targets,
 def final_render(args):
     slang_device = spy.create_device()
 
-    # For now we use the HW2.6 shader (vertex colors, no lighting).
+    # Our shader: vertex colors + Blinn-Phong lighting (based on HW2.7).
     program = slang_device.load_program(
-        "hw2/hw2_6.slang", ["vertex_main", "fragment_main"])
+        "final/final_shade.slang", ["vertex_main", "fragment_main"])
 
     # Load the scene (same JSON format as HW2).
     scene = hw2_scene.parse_scene(args.scene)
@@ -36,10 +36,11 @@ def final_render(args):
     width, height = camera.resolution
     a = width / height
 
-    # Upload each mesh to the GPU once (same as HW2.6).
+    # Upload each mesh to the GPU once (same as HW2.7).
     gpu_meshes = [
         upload_mesh(slang_device, mesh, width, height, {
             'vertices': (mesh.vertices, 'float3'),
+            'vertex_normals': (mesh.vertex_normals, 'float3'),
             'vertex_colors': (mesh.vertex_colors, 'float3'),
         })
         for mesh in scene.meshes
@@ -61,15 +62,26 @@ def final_render(args):
                       scene.background)
         render_pass = command_encoder.begin_render_pass(render_pass_desc)
 
-        # Draw each mesh: MVP = projection * view * model (HW2.6).
+        # Draw each mesh: MVP = projection * view * model (HW2.7).
         for mesh, gpu_mesh in zip(scene.meshes, gpu_meshes):
             model_matrix = model_matrix_at(mesh, t).astype(np.float32)
+            # Normals use the inverse transpose of the model matrix (HW2.7).
+            normal_matrix = np.linalg.inv(model_matrix[:3, :3]).T
             MVP = clip_projection @ view_matrix @ model_matrix
 
             draw_mesh(render_pass, pipeline, mesh, gpu_mesh, {
                 'MVP': spy.float4x4(MVP.astype(np.float32)),
+                'model_matrix': spy.float4x4(model_matrix),
+                'normal_matrix': spy.float3x3(normal_matrix.astype(np.float32)),
                 'vertices': gpu_mesh['vertices'],
+                'vertex_normals': gpu_mesh['vertex_normals'],
                 'vertex_colors': gpu_mesh['vertex_colors'],
+                # Light and material (same as HW2.7).
+                'light_dir': spy.float3(scene.light_dir),
+                'light_color': spy.float3(scene.light_color),
+                'camera_position': spy.float3(cam_to_world[:3, 3]),
+                'Ks': spy.float3(mesh.material['Ks']),
+                'exponent': mesh.material['exponent'],
             })
 
         render_pass.end()
