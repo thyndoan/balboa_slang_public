@@ -18,3 +18,9 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 - Each object in the scene file can have `"subdivision": <level>`. We use the same matrix `S` for positions and colors.
 
 - Run: `uv run python main.py final scenes/final/levels.json` (the same cube at level 0, 1, 2, 3). We can see the 4 different cubes with 4 different subdivision levels.
+
+## Animation
+
+- `"wave"` in the scene file bends the cage every frame (like a tail).
+- We build one matrix `S_total` for all levels only once. Each frame is just `S_total @ cage`, because the faces do not change.
+- Run: `uv run python main.py final scenes/final/tail_scene.json` (top: cage, bottom: smooth waving tail)

@@ -1,0 +1,34 @@
+{
+  "duration": 4.0,
+  "camera": {
+    "resolution": [800, 500],
+    "s": 0.2,
+    "transform": [
+      {
+        "lookat": {
+          "position": [1.0, 6.0, 3.5],
+          "target": [1.0, 0, 0],
+          "up": [0, 1, 0]
+        }
+      }
+    ]
+  },
+  "background": [0.08, 0.09, 0.12],
+  "light": { "light_dir": [0.3, 1.0, 0.5], "light_color": [1, 1, 1] },
+  "objects": [
+    {
+      "filename": "tail.json",
+      "subdivision": 0,
+      "wave": { "amplitude": 0.6, "speed": 3.14159 },
+      "transform": [{ "translate": [0, 0, -1.0] }],
+      "material": { "Ks": [0.3, 0.3, 0.3], "exponent": 32.0 }
+    },
+    {
+      "filename": "tail.json",
+      "subdivision": 3,
+      "wave": { "amplitude": 0.6, "speed": 3.14159 },
+      "transform": [{ "translate": [0, 0, 1.0] }],
+      "material": { "Ks": [0.3, 0.3, 0.3], "exponent": 32.0 }
+    }
+  ]
+}

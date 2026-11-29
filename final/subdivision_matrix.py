@@ -188,3 +188,20 @@ def loop_subdivide_matrix(vertices, faces, levels=1):
         S, faces = subdivision_matrix(faces, len(vertices))
         vertices = S @ vertices
     return vertices, faces
+
+# 6. ONE MATRIX FOR MANY LEVELS
+
+def subdivision_operator(faces, num_vertices, levels):
+    """
+    Join all levels into one matrix: S_total = S_levels @ ... @ S_1.
+    Return (S_total, faces of the last level).
+
+    If the cage moves but its faces stay the same, S_total stays the same.
+    So each frame is only: new_vertices = S_total @ cage_vertices.
+    """
+    S_total = sp.identity(num_vertices, format="csr")
+    faces = np.asarray(faces, dtype=np.int32)
+    for _ in range(levels):
+        S, faces = subdivision_matrix(faces, S_total.shape[0])
+        S_total = (S @ S_total).tocsr()
+    return S_total, faces

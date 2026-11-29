@@ -6,6 +6,7 @@ We import the helper functions from HW2 instead of copying them.
 
 New in the final project: each object in the scene JSON can have
     "subdivision": number of Loop levels (default 0)
+    "wave": {"amplitude": a, "speed": w}   (for bending the cage)
 
 Run: uv run python main.py final scenes/final/levels.json
 """
@@ -28,27 +29,41 @@ from hw2.hw2 import (upload_mesh, create_render_objects, clear_targets,
 
 # Our subdivision code (commit 1).
 from final.subdivision import compute_vertex_normals
-from final.subdivision_matrix import subdivision_matrix
+from final.subdivision_matrix import subdivision_operator
 
 
 def subdivide(mesh, levels):
-    """Subdivide positions and colors `levels` times, then compute normals."""
-    vertices = np.asarray(mesh.vertices, dtype=np.float64)
+    """
+    Subdivide positions and colors `levels` times, then compute normals.
+    We keep the cage and S_total, so we can move the cage later.
+    """
+    cage = np.asarray(mesh.vertices, dtype=np.float64)
     colors = np.asarray(mesh.vertex_colors, dtype=np.float64)
-    faces = np.asarray(mesh.faces, dtype=np.int32)
 
-    # The same S works for positions and colors.
-    for _ in range(levels):
-        S, faces = subdivision_matrix(faces, len(vertices))
-        vertices = S @ vertices
-        colors = S @ colors
+    # One matrix for all levels. The same S works for positions and colors.
+    S_total, faces = subdivision_operator(mesh.faces, len(cage), levels)
+    vertices = S_total @ cage
 
+    mesh.cage = cage
+    mesh.S_total = S_total
     mesh.vertices = vertices.astype(np.float32)
-    mesh.vertex_colors = colors.astype(np.float32)
+    mesh.vertex_colors = (S_total @ colors).astype(np.float32)
     mesh.faces = faces
     # The shape changed, so we need new normals (from subdivision.py).
     mesh.vertex_normals = compute_vertex_normals(vertices, faces)
     return mesh
+
+
+def wave_cage(cage, t, amplitude, speed):
+    """
+    Bend the cage like a tail: a side-to-side wave along x.
+    The base (smallest x) does not move. The tip moves the most.
+    """
+    x = cage[:, 0]
+    u = (x - x.min()) / (x.max() - x.min())   # 0 at the base, 1 at the tip
+    moved = cage.copy()
+    moved[:, 2] += amplitude * u * u * np.sin(speed * t - 2.0 * u)
+    return moved
 
 
 def load_scene(filename):
@@ -61,6 +76,7 @@ def load_scene(filename):
 
     for mesh, obj in zip(scene.meshes, objects):
         subdivide(mesh, obj.get('subdivision', 0))
+        mesh.wave = obj.get('wave')   # None if the cage does not move
     return scene
 
 
@@ -98,6 +114,20 @@ def final_render(args):
         t = t % scene.duration
         cam_to_world = cam_to_world_at(camera, t)
         view_matrix = np.linalg.inv(cam_to_world).astype(np.float32)
+
+        # Animated cages: move the cage, then reuse the same S_total.
+        for mesh, gpu_mesh in zip(scene.meshes, gpu_meshes):
+            if mesh.wave is not None:
+                cage = wave_cage(mesh.cage, t, mesh.wave['amplitude'],
+                                 mesh.wave['speed'])
+                vertices = mesh.S_total @ cage
+                normals = compute_vertex_normals(vertices, mesh.faces)
+                # Wait until the GPU is done with the last frame,
+                # then copy the new positions and normals to the GPU.
+                slang_device.wait_for_idle()
+                gpu_mesh['vertices'].copy_from_numpy(
+                    vertices.astype(np.float32))
+                gpu_mesh['vertex_normals'].copy_from_numpy(normals)
 
         clear_targets(command_encoder, color_image, depth_image,
                       scene.background)
