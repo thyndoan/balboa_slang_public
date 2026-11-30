@@ -44,5 +44,13 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 - `"emissive"`: the object glows (moon, stars, fireflies).
 - `"stars"`: 500 small stars made in code, all in one mesh.
 - `"fly"`: fireflies move in a slow loop and blink.
+- - `"grass"`: 25,000 grass blades made in code, all in one mesh.
+- `"bushes"`: each bush is 12-20 small ball cages with random bumps, piled into a dome and Loop-subdivided.
+- `"keep_clear"`: circles with no grass or bushes (the lake, the cat's path, in front of the camera).
 - Night light: blue `"ambient"` light and a `"rim"` light that outlines the cat.
 - Run: `uv run python main.py final scenes/final/night_scene.json`
+
+## Video
+
+- `-video <file.mp4>` renders every frame at an exact time and saves an mp4 (based on our HW4 `record.py`).
+- Run: `uv run python main.py final scenes/final/night_scene.json -video videos/final.mp4`

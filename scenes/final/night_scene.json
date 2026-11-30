@@ -39,6 +39,15 @@
   "ambient": [0.2, 0.22, 0.32],
   "rim": [0.22, 0.25, 0.38],
   "stars": { "count": 500, "radius": 45.0, "size": 0.15, "seed": 1 },
+  "grass": { "count": 40000, "radius": 30.0, "height": 0.2, "seed": 2 },
+  "bushes": { "count": 12, "radius": 13.0, "seed": 3 },
+  "keep_clear": [
+    [-4.0, -3.6, 3.5],
+    [0.0, 0.0, 0.45],
+    [0.6, 0.0, 0.45],
+    [1.15, 0.0, 0.5],
+    [3.9, 3.8, 1.2]
+  ],
   "groups": {
     "cat": {
       "transform_keyframes": [
