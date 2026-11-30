@@ -24,6 +24,7 @@ and the scene can have
         are in "head" (looking around), whose parent is "cat".
 
 Run: uv run python main.py final scenes/final/levels.json
+Cages only: add -subdivision 0 (forces every object to this level)
 Video: uv run python main.py final scenes/final/night_scene.json -video videos/final.mp4
 """
 
@@ -130,12 +131,18 @@ def simple_mesh(vertices, faces, colors, emissive=0.0, rim=0.0,
     return mesh
 
 
-def random_spots(rng, count, radius, keep_clear):
-    """Random (x, z) points in a disk, but not inside the keep_clear circles."""
+def random_spots(rng, count, radius, keep_clear, near=None):
+    """
+    Random (x, z) points in a disk, but not inside the keep_clear circles.
+    With `near`: same density inside `near`, fewer points farther away.
+    """
     spots = []
     while len(spots) < count:
         x, z = rng.uniform(-radius, radius, size=2)
-        if x * x + z * z > radius * radius:
+        d2 = x * x + z * z
+        if d2 > radius * radius:
+            continue
+        if near is not None and d2 > near * near and rng.uniform() > near * near / d2:
             continue
         if any((x - cx) ** 2 + (z - cz) ** 2 < r * r for cx, cz, r in keep_clear):
             continue
@@ -143,17 +150,21 @@ def random_spots(rng, count, radius, keep_clear):
     return spots
 
 
-def make_grass(count, radius, height, seed, keep_clear):
+def make_grass(count, radius, height, seed, keep_clear, near=6.0):
     """
     Many thin grass blades (one triangle each) in ONE mesh.
     Dark at the bottom, lighter at the tip.
+    Far away (beyond `near`) the blades are fewer but bigger, because we
+    cannot see single blades there anyway. So the field reaches the horizon.
     """
     rng = np.random.default_rng(seed)
     dark, light = np.array([0.02, 0.05, 0.03]), np.array([0.12, 0.24, 0.12])
     vertices, faces, colors = [], [], []
-    for i, (x, z) in enumerate(random_spots(rng, count, radius, keep_clear)):
-        h = height * rng.uniform(0.5, 1.2)
-        w = 0.015 * rng.uniform(0.7, 1.3)
+    for i, (x, z) in enumerate(random_spots(rng, count, radius, keep_clear,
+                                            near=near)):
+        grow = max(1.0, np.hypot(x, z) / near)      # bigger blades far away
+        h = height * rng.uniform(0.5, 1.2) * grow
+        w = 0.015 * rng.uniform(0.7, 1.3) * grow
         a = rng.uniform(0, np.pi)                     # blade direction
         side = np.array([np.cos(a), 0, np.sin(a)]) * w
         lean = rng.normal(scale=0.25 * h, size=3)     # tip leans a little
@@ -168,8 +179,9 @@ def make_grass(count, radius, height, seed, keep_clear):
 
 def make_bushes(count, radius, seed, keep_clear, cage_file):
     """
-    Each bush: a clump of 3-5 lumpy ball cages (random bumps) + 2 Loop steps.
-    Every bush gets a different, organic shape. All bushes are ONE mesh.
+    Each bush: 12-20 small lumpy ball cages (random bumps), piled into a dome,
+    then 2 Loop steps each. Every bush gets a different, leafy shape.
+    All bushes are ONE mesh.
     """
     with open(cage_file, 'r') as f:
         cage = json.load(f)
@@ -180,25 +192,29 @@ def make_bushes(count, radius, seed, keep_clear, cage_file):
     rng = np.random.default_rng(seed)
     vertices, faces, colors, offset = [], [], [], 0
     for x, z in random_spots(rng, count, radius, keep_clear):
-        size = rng.uniform(0.6, 1.1)
-        for _ in range(rng.integers(3, 6)):
+        R = rng.uniform(0.35, 0.7)                    # size of the whole bush
+        for k in range(rng.integers(12, 21)):
+            # Put each small ball on a dome shape (k = 0 is the middle one).
+            theta = rng.uniform(0, 2 * np.pi)
+            phi = 0.0 if k == 0 else rng.uniform(0.3, 1.4)
+            r = R * rng.uniform(0.22, 0.38)
+            center = np.array([x + R * np.sin(phi) * np.cos(theta),
+                               max(r * 0.7, 0.9 * R * np.cos(phi)),
+                               z + R * np.sin(phi) * np.sin(theta)])
+
             # Random bumps on the cage, then make it smooth with subdivision.
             bumpy = ball_v * rng.uniform(0.6, 1.4, size=(len(ball_v), 1))
             v, f = loop_subdivide_matrix(bumpy, ball_f, 2)
-            r = size * rng.uniform(0.25, 0.45)
-            center = [x + rng.uniform(-0.35, 0.35) * size,
-                      r * rng.uniform(0.6, 1.4),
-                      z + rng.uniform(-0.35, 0.35) * size]
             v = v * r + center
-            # Darker green at the bottom, a bit lighter on top.
-            t = np.clip(v[:, 1] / (0.9 * size), 0, 1)[:, None]
-            green = (np.array([0.02, 0.06, 0.03]) * (1 - t)
-                     + np.array([0.07, 0.17, 0.07]) * t)
+
+            # Each small ball gets its own green, darker near the ground.
+            leaf = np.array([0.04, 0.12, 0.05]) * rng.uniform(0.6, 1.4)
+            t = np.clip(v[:, 1] / (1.2 * R), 0, 1)[:, None]
             vertices.append(v)
             faces.append(f + offset)
-            colors.append(green * rng.uniform(0.8, 1.2))
+            colors.append(leaf * (0.4 + 0.6 * t))
             offset += len(v)
-    return simple_mesh(vertices, faces, colors, rim=0.3, Ks=0.02, exponent=8.0)
+    return simple_mesh(vertices, faces, colors, rim=0.12, Ks=0.02, exponent=8.0)
 
 
 def fly_offset(fly, t):
@@ -261,8 +277,11 @@ def record_video(slang_device, color_image, render_frame, duration, output, fps)
     print(f'Saved {output} ({frame_count} frames)')
 
 
-def load_scene(filename):
-    """Load the scene with HW2's parse_scene, then subdivide each object."""
+def load_scene(filename, force_level=None):
+    """
+    Load the scene with HW2's parse_scene, then subdivide each object.
+    force_level: use this level for every object (for comparison pictures).
+    """
     scene = hw2_scene.parse_scene(filename)
 
     # parse_scene ignores our new fields, so we read the JSON again for them.
@@ -276,7 +295,8 @@ def load_scene(filename):
             mesh.vertex_colors = np.tile(
                 np.array(obj['color'], dtype=np.float32),
                 (len(mesh.vertices), 1))
-        subdivide(mesh, obj.get('subdivision', 0))
+        level = obj.get('subdivision', 0) if force_level is None else force_level
+        subdivide(mesh, level)
         mesh.wave = obj.get('wave')   # None if the cage does not move
         mesh.fly = obj.get('fly')     # None if it is not a firefly
         mesh.emissive = obj.get('emissive', 0.0)
@@ -307,7 +327,7 @@ def final_render(args):
         "final/final_shade.slang", ["vertex_main", "fragment_main"])
 
     # Load the scene (HW2 format) and subdivide the objects.
-    scene = load_scene(args.scene)
+    scene = load_scene(args.scene, getattr(args, 'subdivision', None))    
     camera = scene.camera
     width, height = camera.resolution
     a = width / height

@@ -50,6 +50,12 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 - Night light: blue `"ambient"` light and a `"rim"` light that outlines the cat.
 - Run: `uv run python main.py final scenes/final/night_scene.json`
 
+## Experiments
+
+- `uv run python -m final.experiments` measures one subdivision step (loops vs matrix vs reusing S) and checks accuracy. It saves `final/report_images/speed.png` and `final/report_images/results.txt`.
+- `-subdivision 0` renders every object as its cage (for before/after pictures).
+- Pictures for the report are in `final/report_images/`.
+
 ## Video
 
 - `-video <file.mp4>` renders every frame at an exact time and saves an mp4 (based on our HW4 `record.py`).
