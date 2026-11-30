@@ -25,6 +25,12 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 - We build one matrix `S_total` for all levels only once. Each frame is just `S_total @ cage`, because the faces do not change.
 - Run: `uv run python main.py final scenes/final/tail_scene.json` (top: cage, bottom: smooth waving tail)
 
+- `"groups"`: parts in a group move together. All cat parts are in `"cat"` (turn, crouch, jump, land). The head parts are in `"head"` (parent `"cat"`), so the head can follow a firefly while the body moves.
+- The legs have their own groups (`"front_legs"`, `"hind_legs"`, parent `"cat"`). They rotate around the shoulder and the hip, so the front paws reach forward and the back legs push back during the jump.
+- Keyframes use our HW2.4 `interpolate_transformation`. The head angles are computed so the cat looks at the firefly.
+- One firefly has keyframes: it waits in front of the cat, then escapes up when the cat jumps.
+- Run: `uv run python main.py final scenes/final/night_scene.json`
+
 ## Cat
 
 - Our tuxedo cat from HW3, now sitting. Each part is a cube cage (or a pyramid for the ears) with 2-3 subdivision levels, so the boxes become soft round shapes.

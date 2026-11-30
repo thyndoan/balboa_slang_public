@@ -11,9 +11,14 @@ New in the final project: each object in the scene JSON can have
     "emissive": strength                   (optional, the object glows)
     "rim": strength                        (optional, default 1, 0 = no rim light)
     "fly": {"radius", "height", "speed", "phase", "blink"}  (optional, firefly)
+    "group": name                          (optional, move with a group)
 and the scene can have
     "ambient": [r, g, b], "rim": [r, g, b]  (night lighting)
     "stars": {"count", "radius", "size", "seed"}  (stars made in code)
+    "groups": {name: {"parent": name, "transform_keyframes": [...]}}
+        Parts in a group move together (like a parent in a scene graph).
+        Example: all cat parts are in "cat" (the jump), and the head parts
+        are in "head" (looking around), whose parent is "cat".
 
 Run: uv run python main.py final scenes/final/levels.json
 """
@@ -32,7 +37,8 @@ from hw2 import hw2_scene
 #   run_app, time_from_args (window or save to PNG)              -> HW2
 from hw2.hw2 import (upload_mesh, create_render_objects, clear_targets,
                      draw_mesh, clip_projection_matrix, cam_to_world_at,
-                     model_matrix_at, run_app, time_from_args)
+                     model_matrix_at, run_app, time_from_args,
+                     interpolate_transformation)
 
 # Our subdivision code (commit 1).
 from final.subdivision import compute_vertex_normals
@@ -106,6 +112,7 @@ def make_stars(count, radius, size, seed):
         material={'Ks': [0.0, 0.0, 0.0], 'exponent': 1.0})
     subdivide(mesh, 0)
     mesh.wave, mesh.fly, mesh.emissive, mesh.rim = None, None, 1.0, 0.0
+    mesh.group = None
     return mesh
 
 
@@ -123,6 +130,20 @@ def blink(fly, t):
     """Firefly light goes slowly bright and dark."""
     b = 0.5 + 0.5 * np.sin(fly['blink'] * t + fly['phase'])
     return 0.35 + 0.65 * b * b
+
+
+def group_matrix(groups, name, t):
+    """
+    World matrix of a group at time t: parent matrix @ own keyframes.
+    Keyframes use interpolate_transformation from HW2.4.
+    """
+    if name is None:
+        return np.eye(4, dtype=np.float32)
+    group = groups[name]
+    own = hw2_scene.compose_transformations(
+        interpolate_transformation(group['transform_keyframes'], t))
+    parent = group_matrix(groups, group.get('parent'), t)
+    return (parent @ own).astype(np.float32)
 
 
 def load_scene(filename):
@@ -145,10 +166,12 @@ def load_scene(filename):
         mesh.fly = obj.get('fly')     # None if it is not a firefly
         mesh.emissive = obj.get('emissive', 0.0)
         mesh.rim = obj.get('rim', 1.0)
+        mesh.group = obj.get('group')   # None if it moves alone
 
     # Night lighting (default: the same 0.2 ambient as HW2.7, no rim).
     scene.ambient = data.get('ambient', [0.2, 0.2, 0.2])
     scene.rim = data.get('rim', [0.0, 0.0, 0.0])
+    scene.groups = data.get('groups', {})
     if 'stars' in data:
         scene.meshes.append(make_stars(**data['stars']))
     return scene
@@ -210,6 +233,8 @@ def final_render(args):
         # Draw each mesh: MVP = projection * view * model (HW2.7).
         for mesh, gpu_mesh in zip(scene.meshes, gpu_meshes):
             model_matrix = model_matrix_at(mesh, t).astype(np.float32)
+            # Move the part with its group (the whole cat, the head, ...).
+            model_matrix = group_matrix(scene.groups, mesh.group, t) @ model_matrix
             emissive = mesh.emissive
             if mesh.fly is not None:
                 # Move the firefly along its path, and make it blink.
