@@ -1,0 +1,35 @@
+{
+  "duration": 8.0,
+  "camera": {
+    "resolution": [640, 480],
+    "s": 0.3,
+    "transform": [
+      {
+        "lookat": {
+          "position": [0, 2.5, 8],
+          "target": [0, 0, 0],
+          "up": [0, 1, 0]
+        }
+      }
+    ]
+  },
+  "background": [0.08, 0.09, 0.12],
+  "light": { "light_dir": [0.4, 0.8, 0.6], "light_color": [1, 1, 1] },
+  "objects": [
+    {
+      "filename": "cube.json",
+      "transform_keyframes": [
+        { "time": 0, "transform": [{ "rotate_x": [25] }, { "rotate_y": [0] }] },
+        {
+          "time": 4,
+          "transform": [{ "rotate_x": [25] }, { "rotate_y": [180] }]
+        },
+        {
+          "time": 8,
+          "transform": [{ "rotate_x": [25] }, { "rotate_y": [360] }]
+        }
+      ],
+      "material": { "Ks": [0.4, 0.4, 0.4], "exponent": 48.0 }
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "duration": 4.0,
+  "camera": {
+    "resolution": [640, 640],
+    "s": 0.25,
+    "transform": [
+      {
+        "lookat": {
+          "position": [2.6, 1.5, 2.6],
+          "target": [0.0, 0.6, 0.0],
+          "up": [0, 1, 0]
+        }
+      }
+    ]
+  },
+  "background": [0.12, 0.14, 0.22],
+  "light": { "light_dir": [0.5, 0.8, 0.6], "light_color": [0.9, 0.92, 1.0] },
+  "objects": [
+    {
+      "filename": "tail.json",
+      "subdivision": 3,
+      "color": [0.08, 0.08, 0.09],
+      "wave": { "amplitude": 1.0, "speed": 3.0 },
+      "transform": [
+        { "scale": [0.4, 0.4, 0.4] },
+        { "rotate_z": [25] },
+        { "rotate_y": [160] },
+        { "translate": [-0.3, 0.06, 0.0] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.08, 0.08, 0.09],
+      "transform": [
+        { "scale": [0.2565, 0.171, 0.228] },
+        { "translate": [-0.12, 0.16, 0.0] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.08, 0.08, 0.09],
+      "transform": [
+        { "scale": [0.2736, 0.1938, 0.114] },
+        { "rotate_z": [20] },
+        { "translate": [-0.04, 0.18, 0.2] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.08, 0.08, 0.09],
+      "transform": [
+        { "scale": [0.2736, 0.1938, 0.114] },
+        { "rotate_z": [20] },
+        { "translate": [-0.04, 0.18, -0.2] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.9, 0.9, 0.88],
+      "transform": [
+        { "scale": [0.171, 0.0456, 0.0684] },
+        { "translate": [0.14, 0.04, 0.25] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.9, 0.9, 0.88],
+      "transform": [
+        { "scale": [0.171, 0.0456, 0.0684] },
+        { "translate": [0.14, 0.04, -0.25] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.08, 0.08, 0.09],
+      "transform": [
+        { "scale": [0.3135, 0.456, 0.3135] },
+        { "rotate_z": [15] },
+        { "translate": [0.0, 0.55, 0.0] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.9, 0.9, 0.88],
+      "transform": [
+        { "scale": [0.0684, 0.2565, 0.2166] },
+        { "rotate_z": [15] },
+        { "translate": [0.25, 0.55, 0.0] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.9, 0.9, 0.88],
+      "transform": [
+        { "scale": [0.0912, 0.2565, 0.0798] },
+        { "translate": [0.24, 0.24, 0.11] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.9, 0.9, 0.88],
+      "transform": [
+        { "scale": [0.0912, 0.2565, 0.0798] },
+        { "translate": [0.24, 0.24, -0.11] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.9, 0.9, 0.88],
+      "transform": [
+        { "scale": [0.114, 0.0456, 0.0855] },
+        { "translate": [0.3, 0.04, 0.11] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.9, 0.9, 0.88],
+      "transform": [
+        { "scale": [0.114, 0.0456, 0.0855] },
+        { "translate": [0.3, 0.04, -0.11] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.08, 0.08, 0.09],
+      "transform": [
+        { "scale": [0.285, 0.285, 0.285] },
+        { "translate": [0.12, 1.05, 0.0] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.9, 0.9, 0.88],
+      "transform": [
+        { "scale": [0.057, 0.1026, 0.1596] },
+        { "translate": [0.37, 0.97, 0.0] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.95, 0.55, 0.6],
+      "transform": [
+        { "scale": [0.0228, 0.0285, 0.0456] },
+        { "translate": [0.43, 1.03, 0.0] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.3, 0.85, 0.3],
+      "transform": [
+        { "scale": [0.0228, 0.0513, 0.0513] },
+        { "translate": [0.36, 1.11, 0.12] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.3, 0.85, 0.3],
+      "transform": [
+        { "scale": [0.0228, 0.0513, 0.0513] },
+        { "translate": [0.36, 1.11, -0.12] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.02, 0.02, 0.02],
+      "transform": [
+        { "scale": [0.012, 0.04, 0.016] },
+        { "translate": [0.378, 1.11, 0.12] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.6, 0.6, 0.6], "exponent": 64.0 }
+    },
+    {
+      "filename": "cube.json",
+      "subdivision": 3,
+      "color": [0.02, 0.02, 0.02],
+      "transform": [
+        { "scale": [0.012, 0.04, 0.016] },
+        { "translate": [0.378, 1.11, -0.12] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.6, 0.6, 0.6], "exponent": 64.0 }
+    },
+    {
+      "filename": "ear.json",
+      "subdivision": 2,
+      "color": [0.08, 0.08, 0.09],
+      "transform": [
+        { "scale": [0.12, 0.16, 0.1] },
+        { "rotate_x": [15] },
+        { "translate": [0.08, 1.2, 0.15] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    },
+    {
+      "filename": "ear.json",
+      "subdivision": 2,
+      "color": [0.08, 0.08, 0.09],
+      "transform": [
+        { "scale": [0.12, 0.16, 0.1] },
+        { "rotate_x": [-15] },
+        { "translate": [0.08, 1.2, -0.15] },
+        { "rotate_y": [-30] },
+        { "translate": [0, 0, 0] }
+      ],
+      "material": { "Ks": [0.2, 0.2, 0.2], "exponent": 24.0 }
+    }
+  ]
+}
