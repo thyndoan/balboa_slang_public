@@ -130,18 +130,12 @@ def simple_mesh(vertices, faces, colors, emissive=0.0, rim=0.0,
     return mesh
 
 
-def random_spots(rng, count, radius, keep_clear, near=None):
-    """
-    Random (x, z) points in a disk, but not inside the keep_clear circles.
-    With `near`: same density inside `near`, fewer points farther away.
-    """
+def random_spots(rng, count, radius, keep_clear):
+    """Random (x, z) points in a disk, but not inside the keep_clear circles."""
     spots = []
     while len(spots) < count:
         x, z = rng.uniform(-radius, radius, size=2)
-        d2 = x * x + z * z
-        if d2 > radius * radius:
-            continue
-        if near is not None and d2 > near * near and rng.uniform() > near * near / d2:
+        if x * x + z * z > radius * radius:
             continue
         if any((x - cx) ** 2 + (z - cz) ** 2 < r * r for cx, cz, r in keep_clear):
             continue
@@ -149,21 +143,17 @@ def random_spots(rng, count, radius, keep_clear, near=None):
     return spots
 
 
-def make_grass(count, radius, height, seed, keep_clear, near=6.0):
+def make_grass(count, radius, height, seed, keep_clear):
     """
     Many thin grass blades (one triangle each) in ONE mesh.
     Dark at the bottom, lighter at the tip.
-    Far away (beyond `near`) the blades are fewer but bigger, because we
-    cannot see single blades there anyway. So the field reaches the horizon.
     """
     rng = np.random.default_rng(seed)
     dark, light = np.array([0.02, 0.05, 0.03]), np.array([0.12, 0.24, 0.12])
     vertices, faces, colors = [], [], []
-    for i, (x, z) in enumerate(random_spots(rng, count, radius, keep_clear,
-                                            near=near)):
-        grow = max(1.0, np.hypot(x, z) / near)      # bigger blades far away
-        h = height * rng.uniform(0.5, 1.2) * grow
-        w = 0.015 * rng.uniform(0.7, 1.3) * grow
+    for i, (x, z) in enumerate(random_spots(rng, count, radius, keep_clear)):
+        h = height * rng.uniform(0.5, 1.2)
+        w = 0.015 * rng.uniform(0.7, 1.3)
         a = rng.uniform(0, np.pi)                     # blade direction
         side = np.array([np.cos(a), 0, np.sin(a)]) * w
         lean = rng.normal(scale=0.25 * h, size=3)     # tip leans a little
@@ -178,9 +168,8 @@ def make_grass(count, radius, height, seed, keep_clear, near=6.0):
 
 def make_bushes(count, radius, seed, keep_clear, cage_file):
     """
-    Each bush: 12-20 small lumpy ball cages (random bumps), piled into a dome,
-    then 2 Loop steps each. Every bush gets a different, leafy shape.
-    All bushes are ONE mesh.
+    Each bush: a clump of 3-5 lumpy ball cages (random bumps) + 2 Loop steps.
+    Every bush gets a different, organic shape. All bushes are ONE mesh.
     """
     with open(cage_file, 'r') as f:
         cage = json.load(f)
@@ -191,29 +180,26 @@ def make_bushes(count, radius, seed, keep_clear, cage_file):
     rng = np.random.default_rng(seed)
     vertices, faces, colors, offset = [], [], [], 0
     for x, z in random_spots(rng, count, radius, keep_clear):
-        R = rng.uniform(0.35, 0.7)                    # size of the whole bush
-        for k in range(rng.integers(12, 21)):
-            # Put each small ball on a dome shape (k = 0 is the middle one).
-            theta = rng.uniform(0, 2 * np.pi)
-            phi = 0.0 if k == 0 else rng.uniform(0.3, 1.4)
-            r = R * rng.uniform(0.22, 0.38)
-            center = np.array([x + R * np.sin(phi) * np.cos(theta),
-                               max(r * 0.7, 0.9 * R * np.cos(phi)),
-                               z + R * np.sin(phi) * np.sin(theta)])
-
+        size = rng.uniform(0.6, 1.1)
+        for _ in range(rng.integers(3, 6)):
             # Random bumps on the cage, then make it smooth with subdivision.
             bumpy = ball_v * rng.uniform(0.6, 1.4, size=(len(ball_v), 1))
             v, f = loop_subdivide_matrix(bumpy, ball_f, 2)
+            r = size * rng.uniform(0.25, 0.45)
+            center = [x + rng.uniform(-0.35, 0.35) * size,
+                      r * rng.uniform(0.6, 1.4),
+                      z + rng.uniform(-0.35, 0.35) * size]
             v = v * r + center
-
-            # Each small ball gets its own green, darker near the ground.
-            leaf = np.array([0.04, 0.12, 0.05]) * rng.uniform(0.6, 1.4)
-            t = np.clip(v[:, 1] / (1.2 * R), 0, 1)[:, None]
+            # Darker green at the bottom, a bit lighter on top.
+            t = np.clip(v[:, 1] / (0.9 * size), 0, 1)[:, None]
+            green = (np.array([0.02, 0.06, 0.03]) * (1 - t)
+                     + np.array([0.07, 0.17, 0.07]) * t)
             vertices.append(v)
             faces.append(f + offset)
-            colors.append(leaf * (0.4 + 0.6 * t))
+            colors.append(green * rng.uniform(0.8, 1.2))
             offset += len(v)
-    return simple_mesh(vertices, faces, colors, rim=0.12, Ks=0.02, exponent=8.0)
+    return simple_mesh(vertices, faces, colors, rim=0.3, Ks=0.02, exponent=8.0)
+
 
 def fly_offset(fly, t):
     """Firefly path: a slow, wobbly loop around its start position."""
