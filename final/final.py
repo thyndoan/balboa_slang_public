@@ -8,6 +8,12 @@ New in the final project: each object in the scene JSON can have
     "subdivision": number of Loop levels (default 0)
     "wave": {"amplitude": a, "speed": w}   (optional, for bending the cage)
     "color": [r, g, b]                     (optional, one color for the mesh)
+    "emissive": strength                   (optional, the object glows)
+    "rim": strength                        (optional, default 1, 0 = no rim light)
+    "fly": {"radius", "height", "speed", "phase", "blink"}  (optional, firefly)
+and the scene can have
+    "ambient": [r, g, b], "rim": [r, g, b]  (night lighting)
+    "stars": {"count", "radius", "size", "seed"}  (stars made in code)
 
 Run: uv run python main.py final scenes/final/levels.json
 """
@@ -67,13 +73,66 @@ def wave_cage(cage, t, amplitude, speed):
     return moved
 
 
+def make_stars(count, radius, size, seed):
+    """
+    Many tiny glowing octahedra on a big dome, in ONE mesh.
+    One mesh = one draw call, so 300 stars are as cheap as one object.
+    """
+    rng = np.random.default_rng(seed)
+    octa_v = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0],
+                       [0, -1, 0], [0, 0, 1], [0, 0, -1]], dtype=np.float64)
+    octa_f = np.array([[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0],
+                       [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]])
+    tints = np.array([[1.0, 1.0, 1.0], [0.8, 0.9, 1.0], [1.0, 0.95, 0.8]])
+
+    vertices, faces, colors = [], [], []
+    for i in range(count):
+        # Random direction in the upper half of the sky.
+        d = rng.normal(size=3)
+        d[1] = abs(d[1]) + 0.05
+        d /= np.linalg.norm(d)
+        s = size * rng.uniform(0.5, 1.0)
+        brightness = rng.uniform(0.4, 1.0)
+        vertices.append(radius * d + s * octa_v)
+        faces.append(octa_f + 6 * i)
+        colors.append(np.tile(tints[i % 3] * brightness, (6, 1)))
+
+    mesh = hw2_scene.TriangleMesh(
+        vertices=np.concatenate(vertices).astype(np.float32),
+        faces=np.concatenate(faces).astype(np.int32),
+        vertex_colors=np.concatenate(colors).astype(np.float32),
+        vertex_normals=None, vertex_uvs=None,
+        model_matrix=np.eye(4, dtype=np.float32), transform_keyframes=[],
+        material={'Ks': [0.0, 0.0, 0.0], 'exponent': 1.0})
+    subdivide(mesh, 0)
+    mesh.wave, mesh.fly, mesh.emissive, mesh.rim = None, None, 1.0, 0.0
+    return mesh
+
+
+def fly_offset(fly, t):
+    """Firefly path: a slow, wobbly loop around its start position."""
+    a = fly['speed'] * t + fly['phase']
+    offset = np.eye(4, dtype=np.float32)
+    offset[:3, 3] = [fly['radius'] * np.cos(a),
+                     fly['height'] * np.sin(1.7 * a),
+                     fly['radius'] * np.sin(1.3 * a)]
+    return offset
+
+
+def blink(fly, t):
+    """Firefly light goes slowly bright and dark."""
+    b = 0.5 + 0.5 * np.sin(fly['blink'] * t + fly['phase'])
+    return 0.35 + 0.65 * b * b
+
+
 def load_scene(filename):
     """Load the scene with HW2's parse_scene, then subdivide each object."""
     scene = hw2_scene.parse_scene(filename)
 
-    # parse_scene ignores "subdivision", so we read the JSON again for it.
+    # parse_scene ignores our new fields, so we read the JSON again for them.
     with open(filename, 'r') as f:
-        objects = json.load(f)['objects']
+        data = json.load(f)
+    objects = data['objects']
 
     for mesh, obj in zip(scene.meshes, objects):
         # One color for the whole mesh (like Kd in HW3).
@@ -83,6 +142,15 @@ def load_scene(filename):
                 (len(mesh.vertices), 1))
         subdivide(mesh, obj.get('subdivision', 0))
         mesh.wave = obj.get('wave')   # None if the cage does not move
+        mesh.fly = obj.get('fly')     # None if it is not a firefly
+        mesh.emissive = obj.get('emissive', 0.0)
+        mesh.rim = obj.get('rim', 1.0)
+
+    # Night lighting (default: the same 0.2 ambient as HW2.7, no rim).
+    scene.ambient = data.get('ambient', [0.2, 0.2, 0.2])
+    scene.rim = data.get('rim', [0.0, 0.0, 0.0])
+    if 'stars' in data:
+        scene.meshes.append(make_stars(**data['stars']))
     return scene
 
 
@@ -142,6 +210,11 @@ def final_render(args):
         # Draw each mesh: MVP = projection * view * model (HW2.7).
         for mesh, gpu_mesh in zip(scene.meshes, gpu_meshes):
             model_matrix = model_matrix_at(mesh, t).astype(np.float32)
+            emissive = mesh.emissive
+            if mesh.fly is not None:
+                # Move the firefly along its path, and make it blink.
+                model_matrix = fly_offset(mesh.fly, t) @ model_matrix
+                emissive = emissive * blink(mesh.fly, t)
             # Normals use the inverse transpose of the model matrix (HW2.7).
             normal_matrix = np.linalg.inv(model_matrix[:3, :3]).T
             MVP = clip_projection @ view_matrix @ model_matrix
@@ -159,6 +232,10 @@ def final_render(args):
                 'camera_position': spy.float3(cam_to_world[:3, 3]),
                 'Ks': spy.float3(mesh.material['Ks']),
                 'exponent': mesh.material['exponent'],
+                # Night lighting and glow (new in the final project).
+                'ambient': spy.float3(scene.ambient),
+                'rim': spy.float3(np.array(scene.rim) * mesh.rim),
+                'emissive': float(emissive),
             })
 
         render_pass.end()

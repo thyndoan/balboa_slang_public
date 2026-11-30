@@ -2,7 +2,7 @@
 
 We decided to add Loop subdivision to our HW2. Each step splits every triangle into 4 and smooths the mesh.
 
-## Subdivision as a matrix
+## Subdivision
 
 - `final/subdivision.py`: our first version. In this version, we use Python loops. It is easy to read, but it's slow.
 - `final/subdivision_matrix.py`: this one is a faster version using a sparse matrix. We made the new vertices by saving all the weights of all the new vertices in one table (called matrix `S`), then we get new vertices with this formula: `new_vertices = S @ old_vertices`. Also, most numbers in `S` are 0, so we only save the numbers that are not 0.
@@ -31,3 +31,12 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 - `"color"` in the scene file gives one color to a whole part (like `Kd` in HW3).
 - The tail reuses `tail.json` with `"wave"`, so it swings every frame (all have same `S_total`, but only the cage moves).
 - Run: `uv run python main.py final scenes/final/cat_scene.json`. You should see a tuxedo cat sitting.
+
+## Night scene
+
+- Ground (flat square), lake (flattened cube, subdivided into an oval), moon (subdivided icosahedron).
+- `"emissive"`: the object glows (moon, stars, fireflies).
+- `"stars"`: 500 small stars made in code, all in one mesh.
+- `"fly"`: fireflies move in a slow loop and blink.
+- Night light: blue `"ambient"` light and a `"rim"` light that outlines the cat.
+- Run: `uv run python main.py final scenes/final/night_scene.json`

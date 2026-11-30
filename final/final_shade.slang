@@ -3,6 +3,7 @@
 //   - the color comes from vertex colors, not a texture
 //   - Blinn-Phong (half vector) instead of Phong (reflect vector)
 //   - flip the normal when we see the back side
+//   - night lighting: sky ambient + rim light, and glowing (emissive) objects
 
 StructuredBuffer<float3> vertices;
 StructuredBuffer<float3> vertex_normals;
@@ -15,6 +16,9 @@ uniform float3 light_color;
 uniform float3 camera_position;
 uniform float3 Ks;
 uniform float exponent;
+uniform float3 ambient;   // sky light from all directions (night blue)
+uniform float3 rim;       // light around the edges (outline from the moon)
+uniform float emissive;   // > 0: the object glows (moon, stars, fireflies)
 
 struct VertexOutput {
     float4 position : SV_Position;
@@ -37,6 +41,11 @@ VertexOutput vertex_main(uint vid : SV_VertexID) {
 
 [shader("fragment")]
 float4 fragment_main(VertexOutput input) : SV_Target {
+    // Glowing objects ignore the lights.
+    if (emissive > 0.0) {
+        return float4(input.color * emissive, 1.0);
+    }
+
     float3 n = normalize(input.world_normal);
     float3 l = normalize(light_dir);
     float3 v = normalize(camera_position - input.world_position);
@@ -48,8 +57,8 @@ float4 fragment_main(VertexOutput input) : SV_Target {
 
     float3 Kd = input.color;
 
-    // Ambient + diffuse (same as HW2.7).
-    float3 Ca = 0.2 * Kd;
+    // Ambient (night sky color instead of HW2.7's 0.2) + diffuse (same as HW2.7).
+    float3 Ca = ambient * Kd;
     float n_dot_l = dot(n, l);
     float3 Cd = Kd * light_color * max(0.0, n_dot_l);
 
@@ -60,5 +69,8 @@ float4 fragment_main(VertexOutput input) : SV_Target {
         Cs = Ks * light_color * pow(max(0.0, dot(n, h)), exponent);
     }
 
-    return float4(Ca + Cd + Cs, 1.0);
+    // Rim light: bright where the surface turns away from the camera.
+    float3 Cr = rim * pow(1.0 - max(0.0, dot(n, v)), 3.0);
+
+    return float4(Ca + Cd + Cs + Cr, 1.0);
 }
