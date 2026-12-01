@@ -2,6 +2,9 @@
 
 We decided to add Loop subdivision to our HW2. Each step splits every triangle into 4 and smooths the mesh.
 
+- To see all the images: [images](report_images)
+- To see the final video: [cat_scene](../videos/final.mp4)
+
 ## Subdivision
 
 - `final/subdivision.py`: This is our first implementation using Python loops. It updates existing vertices with Loop's smoothing weights and creates new vertices along edges. It can also splits each triangle into four, updates vertex colors, UVs/normals. It is easier to read and understand but slower than the matrix version.
@@ -54,7 +57,6 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 
 - `uv run python -m final.experiments` measures one subdivision step (loops vs matrix vs reusing S) and checks accuracy. It saves `final/report_images/speed.png` and `final/report_images/results.txt`.
 - `-subdivision 0` renders every object as its cage (for before/after pictures).
-- Pictures for the report are in `final/report_images/`.
 
 ## Video
 
@@ -62,4 +64,8 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 - Run: `uv run python main.py final scenes/final/night_scene.json -video videos/final.mp4`
 
 ## AI usage
-- we used AI to explain what we need to do exaclty along with the list and steps we could follow to complete this project.
+
+- We used AI to explain what we need to do exactly along with the list and steps we could follow to complete this project. (All the concepts details like loop based and sparse matrix version. All the formula, how it works, etc.)
+- We also used AI to help us debugging since we ran into multiple problems.
+- We also asked AI to write us the test file to check making sure the subdivision is correct.
+- We also asked it to write our scenes ( We described what we wanted, and it helps us build the scene). We modified some of the variables that we wanted to change like color, size, etc.
