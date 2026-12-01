@@ -60,3 +60,6 @@ We decided to add Loop subdivision to our HW2. Each step splits every triangle i
 
 - `-video <file.mp4>` renders every frame at an exact time and saves an mp4 (based on our HW4 `record.py`).
 - Run: `uv run python main.py final scenes/final/night_scene.json -video videos/final.mp4`
+
+## AI usage
+- we used AI to explain what we need to do exaclty along with the list and steps we could follow to complete this project.
